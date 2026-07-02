@@ -1,0 +1,13 @@
+# Data files — download from Kaggle (too large for git)
+data/*.csv
+data/*.db
+
+# Python
+__pycache__/
+*.pyc
+.env
+venv/
+
+# OS
+.DS_Store
+Thumbs.db

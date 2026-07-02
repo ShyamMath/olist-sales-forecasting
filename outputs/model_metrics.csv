@@ -1,0 +1,4 @@
+model,MAE,RMSE,MAPE,R2
+Linear Regression,108239.26,146981.73,10.81,-6.33
+Ridge (alpha=50),48106.52,50526.27,4.59,0.134
+Random Forest,56428.9,66190.52,5.32,-0.487
