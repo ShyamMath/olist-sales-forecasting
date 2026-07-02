@@ -1,162 +1,105 @@
 # Olist Sales Analytics & Revenue Forecasting
-![Forecast Chart](outputs/forecast_results.png)
-End-to-end data science project on the [Olist Brazilian E-Commerce dataset](https://www.kaggle.com/datasets/olistbr/brazilian-ecommerce) — 99,440 real orders across 2016–2018.
 
-The goal was to understand what drives revenue on the platform, analyse customer and seller behaviour through SQL, and build a forecasting model for the next 6 months.
+![Revenue Forecast](outputs/forecast_results.png)
 
-**Stack: Python · SQL Server · scikit-learn · pandas · matplotlib**
+End-to-end data analytics and machine learning project on the **Olist Brazilian E-Commerce Dataset** (99,440 real orders, 2016–2018).
+
+This project combines **SQL analytics** and **time-series forecasting** to uncover business insights, analyse customer and seller behaviour, and predict the next six months of revenue.
+
+**Tech Stack:** Python • SQL Server • pandas • NumPy • scikit-learn • matplotlib
 
 ---
 
-## Project structure
+## Project Workflow
+
+```
+Raw CSV Files
+      │
+      ▼
+SQL Server Database
+      │
+      ▼
+Exploratory SQL Analysis
+      │
+      ▼
+Feature Engineering
+      │
+      ▼
+Model Training & Evaluation
+      │
+      ▼
+6-Month Revenue Forecast
+```
+
+---
+
+## Repository Structure
 
 ```
 olist-sales-forecasting/
+│
 ├── data/
-│   └── olist_*.csv                   ← raw Kaggle CSVs (not committed to git)
+│   └── Raw Olist CSV files (not included)
+│
 ├── sql/
-│   ├── setup.sql                     ← builds all tables in SQL Server (run first)
-│   └── analysis_sqlserver.sql        ← 10 analytical queries
+│   ├── setup.sql
+│   └── analysis_sqlserver.sql
+│
 ├── src/
-│   ├── etl.py                        ← reads CSVs, cleans data, feeds forecast.py
-│   └── forecast.py                   ← feature engineering + ML models + chart
+│   ├── etl.py
+│   └── forecast.py
+│
 ├── outputs/
-│   ├── forecast_results.png          ← model comparison chart
-│   ├── model_metrics.csv             ← MAE / RMSE / MAPE / R² per model
-│   ├── feature_importance.csv        ← feature scores
-│   └── forecast_6months.csv          ← predicted revenue Sep 2018 – Feb 2019
+│   ├── forecast_results.png
+│   ├── forecast_6months.csv
+│   ├── feature_importance.csv
+│   └── model_metrics.csv
+│
 └── README.md
 ```
 
 ---
 
-## How to run
+## Features
 
-### Part 1 — SQL Analysis (SQL Server)
-
-**Step 1:** Download the Olist dataset from [Kaggle](https://www.kaggle.com/datasets/olistbr/brazilian-ecommerce)
-
-**Step 2:** Open SQL Server Management Studio (SSMS) and create the database:
-```sql
-CREATE DATABASE olist_sales;
-```
-
-**Step 3:** Import all 7 CSV files using SSMS Import Wizard
-Right click `olist_sales` → Tasks → Import Flat File
-
-| CSV file | Table name |
-|---|---|
-| olist_orders_dataset.csv | orders |
-| olist_order_items_dataset.csv | order_items |
-| olist_order_payments_dataset.csv | payments |
-| olist_customers_dataset.csv | customers |
-| olist_sellers_dataset.csv | sellers |
-| olist_products_dataset.csv | products |
-| product_category_name_translation.csv | category_translation |
-
-Import settings:
-- First Row Has Headers: YES
-- Allow Nulls: YES on all columns
-- Primary key: first column only
-- For `order_items` and `payments`: NO primary key (multiple rows per order)
-
-**Step 4:** Run `sql/setup.sql` in SSMS — this builds `master_orders` and `monthly_revenue`
-
-**Step 5:** Run queries from `sql/analysis_sqlserver.sql` one by one
+- Data cleaning and preprocessing
+- SQL-based business analytics
+- Feature engineering for time-series forecasting
+- Comparison of multiple machine learning models
+- Six-month revenue prediction
+- Visualisation of forecasting results
 
 ---
 
-### Part 2 — Forecasting (Python)
+## Business Insights
 
-**Step 1:** Install dependencies
-```
-pip install pandas numpy scikit-learn matplotlib
-```
-
-**Step 2:** Put all Olist CSV files in the `data/` folder
-
-**Step 3:** Run ETL — cleans and prepares the data
-```
-python src/etl.py
-```
-
-**Step 4:** Run forecasting models
-```
-python src/forecast.py
-```
-
-Results go to `outputs/`.
+- Revenue increased from **R$46K** (Oct 2016) to **R$1.15M** (Nov 2017).
+- **São Paulo** generated **37.4%** of total revenue.
+- **Health & Beauty** was the highest revenue-generating product category.
+- Only **3.1%** of customers made repeat purchases.
+- Late deliveries reduced average review ratings from **4.30** to **2.57** stars.
+- Credit cards accounted for **75.8%** of all transactions.
 
 ---
 
-## What each file does
+## Model Performance
 
-**`sql/setup.sql`**
-Builds the two main analysis tables from the raw imported CSVs. Fully commented — explains every SQL Server command used (FORMAT, DATEDIFF, SELECT INTO, LAG, IIF) and why each one was chosen.
-
-**`sql/analysis_sqlserver.sql`**
-10 analytical queries written for SQL Server. Each query has a comment explaining the technique used and the actual business insight from the data.
-
-**`src/etl.py`**
-Reads all 8 raw CSV files, engineers features (delivery days, late delivery flag, purchase month), joins everything into one clean master table, and builds a monthly revenue summary. Handles real data quality issues — removes two anomaly months from 2016, collapses multi-row payment and review records to one row per order, translates product categories from Portuguese to English.
-
-**`src/forecast.py`**
-Engineers time-series features (lag terms, rolling averages, time index), trains and compares three models on a proper time-based train/test split, then generates a 6-month iterative forecast. All output saved to `outputs/`.
-
----
-
-## SQL analysis — 10 queries
-
-| # | Query | Key technique |
-|---|---|---|
-| 1 | Monthly revenue trend | LAG() window function for MoM growth |
-| 2 | Revenue by state (top 10) | Multi-table JOIN + SUM() OVER() for % share |
-| 3 | Top product categories | GROUP BY on engineered column |
-| 4 | Payment method breakdown | CAST to FLOAT for accurate AVG |
-| 5 | Delivery performance | AVG of 0/1 flag for late % |
-| 6 | Review score distribution | Window SUM for % without subquery |
-| 7 | Late delivery vs review scores | IIF() binary grouping |
-| 8 | Top 20 sellers | JOIN across order_items and sellers |
-| 9 | Repeat purchase rate | CTE + CASE bucketing |
-| 10 | Rolling 3 and 6 month averages | ROWS BETWEEN window frame |
-
----
-
-## Key findings
-
-**Revenue grew from R$46K (Oct 2016) to R$1.15M (Nov 2017)** — a 24x increase in 13 months, driven almost entirely by new customer acquisition rather than repeat purchases.
-
-**São Paulo drives 37.4% of all revenue** — the top 3 states (SP, RJ, MG) account for 62.5% of total revenue. Growth outside these states is the biggest geographic opportunity.
-
-**health_beauty is the #1 category** at R$1.41M, ahead of watches_gifts (R$1.26M) and bed_bath_table (R$1.24M). Electronics not in the top 5 — unexpected for an e-commerce platform.
-
-**Late deliveries cut review scores nearly in half** — on-time orders average 4.30 stars; late orders average 2.57. Out of 95,831 delivered orders, 7,660 (8.0%) were late. The strongest operational finding in the dataset.
-
-**96.9% of customers buy only once** — only 3.1% of customers ever place a second order. Olist is almost entirely acquisition-driven with almost no retention — meaning lifetime value equals the first purchase value.
-
-**Credit card dominates at 75.8%** of orders with an average of 3.5 installments. High installment count reflects Brazilian consumer credit norms — a key pricing and affordability signal.
-
----
-
-## Forecasting results
-
-**Data:** 20 clean months (Jan 2017 – Aug 2018). 17 usable rows after lag feature warmup.
-Train: 13 months (Apr 2017 – Apr 2018). Test: 4 months (May 2018 – Aug 2018).
+A chronological train-test split was used to avoid data leakage.
 
 | Model | MAE | MAPE | R² |
-|---|---|---|---|
+|------|------:|------:|------:|
 | Linear Regression | R$113,786 | 11.3% | -6.65 |
-| **Ridge (alpha=50)** | **R$48,107** | **4.6%** | **0.13** |
+| **Ridge Regression** | **R$48,107** | **4.6%** | **0.13** |
 | Random Forest | R$56,429 | 5.3% | -0.49 |
 
-Ridge performed best. Linear Regression had a negative R² — meaning it performed worse than simply predicting the mean every month. This happened because the revenue growth trend in training data stopped in the test period (revenue plateaued from mid-2018). Ridge's regularisation helped it generalise better.
+**Best Model:** Ridge Regression
 
-A strict time-based split was used throughout — no random splits — to avoid data leakage. You cannot use future months to train a model that predicts the past.
+---
 
-**6-month forecast (Ridge, retrained on full dataset):**
+## Six-Month Revenue Forecast
 
-| Month | Forecast |
-|---|---|
+| Month | Forecast Revenue |
+|------|-----------------:|
 | Sep 2018 | R$895,636 |
 | Oct 2018 | R$892,098 |
 | Nov 2018 | R$891,961 |
@@ -164,28 +107,76 @@ A strict time-based split was used throughout — no random splits — to avoid 
 | Jan 2019 | R$905,458 |
 | Feb 2019 | R$910,013 |
 
-The forecast shows a plateau around R$890K–R$910K, reflecting the actual plateau visible in mid-2018 data. Confidence band: ±15%. Treat as directional — 17 data points is small for time-series ML.
+The model predicts a stable monthly revenue of approximately **R$900K**, consistent with the plateau observed during the final months of the dataset.
 
 ---
 
-## Things I would do with more data
+## Getting Started
 
-- Seasonal decomposition — need at least 2–3 full years for reliable seasonality
-- SARIMA or Prophet — better suited for monthly time-series than linear models
-- Cohort analysis — track retention by the month customers first ordered
-- Seller churn model — which sellers are at risk of leaving the platform?
-- CLV modelling — limited now by 97% one-time purchase rate
-- Geographic expansion analysis — which underserved states have growth potential?
+### Clone the repository
+
+```bash
+git clone https://github.com/shyammath/olist-sales-forecasting.git
+cd olist-sales-forecasting
+```
+
+### Install dependencies
+
+```bash
+pip install pandas numpy scikit-learn matplotlib
+```
+
+### Download the Dataset
+
+Download the Olist dataset from Kaggle and place all CSV files inside the `data/` folder.
+
+### Run the Project
+
+Execute the ETL pipeline:
+
+```bash
+python src/etl.py
+```
+
+Train the forecasting models:
+
+```bash
+python src/forecast.py
+```
+
+Run the SQL analysis using:
+
+- `sql/setup.sql`
+- `sql/analysis_sqlserver.sql`
 
 ---
 
-## Tech stack
+## Future Improvements
 
-Python 3 · pandas · scikit-learn · matplotlib · Microsoft SQL Server
+- Seasonal forecasting using SARIMA or Prophet
+- Customer Lifetime Value (CLV) modelling
+- Cohort analysis
+- Seller churn prediction
+- Interactive Power BI dashboard
+- Forecasting with longer historical data
 
 ---
 
 ## Dataset
 
-Olist Store, [Brazilian E-Commerce Public Dataset by Olist](https://www.kaggle.com/datasets/olistbr/brazilian-ecommerce), Kaggle.
-License: CC BY-NC-SA 4.0
+**Olist Brazilian E-Commerce Public Dataset**
+
+- Source: Kaggle
+- Orders: 99,440
+- Period: 2016–2018
+- License: CC BY-NC-SA 4.0
+
+---
+
+## Author
+
+**Shyam Veer Yadav**
+
+M.Sc. Mathematics | Data Analytics & Machine Learning
+
+GitHub: https://github.com/shyammath
