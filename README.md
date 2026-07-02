@@ -1,5 +1,5 @@
 # Olist Sales Analytics & Revenue Forecasting
-
+![Forecast Chart](outputs/forecast_results.png)
 End-to-end data science project on the [Olist Brazilian E-Commerce dataset](https://www.kaggle.com/datasets/olistbr/brazilian-ecommerce) — 99,440 real orders across 2016–2018.
 
 The goal was to understand what drives revenue on the platform, analyse customer and seller behaviour through SQL, and build a forecasting model for the next 6 months.
